@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <circle cx="60" cy="60" r="58" fill="#0C0B0A"/>
+  <circle cx="60" cy="60" r="52" stroke="#C9A96E" stroke-width="2" stroke-opacity="0.75"/>
+  <circle cx="60" cy="60" r="47" stroke="#C9A96E" stroke-width="1" stroke-opacity="0.4"/>
+
+  <!-- Sculpted Korean Lunar Crescent -->
+  <path
+    d="M51 28C34.5 34.2 26.5 52.8 33.4 70.4C40.3 88 60.2 95.8 77.6 87.2C84 84 89 78.8 92 72.6C84.8 80 74 83.4 63.2 80.8C48.8 77.2 40.2 62.6 43.8 48.2C45.1 42.4 47.8 34.4 51 28Z"
+    fill="url(#sg-icon-lunar)"
+  />
+
+  <!-- Luminous Botanical Dewdrop -->
+  <path
+    d="M62.5 33.5C62.5 33.5 45.8 53.5 45.8 65.5C45.8 74.8 53.3 82.2 62.5 82.2C71.7 82.2 79.2 74.8 79.2 65.5C79.2 53.5 62.5 33.5 62.5 33.5Z"
+    fill="url(#sg-icon-dew)"
+  />
+
+  <!-- Leaf Contour Cutout -->
+  <path
+    d="M62.2 82.5C63.5 71.2 70.2 63.6 77.2 58.2"
+    stroke="#0C0B0A"
+    stroke-width="3.2"
+    stroke-linecap="round"
+  />
+
+  <defs>
+    <linearGradient id="sg-icon-lunar" x1="31" y1="29" x2="89" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6E8C8"/>
+      <stop offset="0.5" stop-color="#C9A96E"/>
+      <stop offset="1" stop-color="#8A6B3B"/>
+    </linearGradient>
+    <linearGradient id="sg-icon-dew" x1="62.5" y1="33.5" x2="62.5" y2="82.2" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FBF3E0"/>
+      <stop offset="0.55" stop-color="#D4B57B"/>
+      <stop offset="1" stop-color="#9A7943"/>
+    </linearGradient>
+  </defs>
+</svg>

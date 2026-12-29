@@ -1,0 +1,515 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. GLOBAL DEFAULT-DENY CATCH-ALL (Zero-Trust Fortress)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. CORE SECURITY PRIMITIVES
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Primary owner / admin verified by Google OAuth and delegated admin record
+    function isPrimaryOwner() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'marciagiammaria@gmail.com'
+          || (request.auth.token.keys().hasAny(['admin']) && request.auth.token.admin == true)
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    // Delegated admin lookup for single-document operations (never used inside list queries)
+    function isDelegatedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isAdminDoc() {
+      return isPrimaryOwner() || isDelegatedAdmin();
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isShortString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    // 3. ENTITY VALIDATION BLUEPRINTS (Bounded sizes & Anti-Update-Gap)
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt'])
+        && isShortString(data.uid, 128)
+        && isShortString(data.email, 254)
+        && isShortString(data.createdAt, 64)
+        && (!('grantedBy' in data) || isShortString(data.grantedBy, 254));
+    }
+
+    function isValidOpportunity(data) {
+      return data.keys().hasAll(['id', 'trendName', 'productName', 'opportunityScore', 'dataMode'])
+        && data.size() <= 25
+        && isShortString(data.id, 128)
+        && isShortString(data.trendName, 256)
+        && isShortString(data.productName, 256)
+        && data.opportunityScore is number
+        && data.opportunityScore >= 0
+        && data.opportunityScore <= 100
+        && isShortString(data.dataMode, 40);
+    }
+
+    function isValidCampaign(data) {
+      return data.keys().hasAll(['id', 'title', 'productName', 'status', 'createdAt'])
+        && data.size() <= 30
+        && isShortString(data.id, 128)
+        && isShortString(data.title, 300)
+        && isShortString(data.productName, 256)
+        && isShortString(data.status, 40)
+        && isShortString(data.createdAt, 64)
+        && (!('script' in data) || isShortString(data.script, 12000))
+        && (!('hook' in data) || isShortString(data.hook, 1000))
+        && (!('targetChannels' in data) || (data.targetChannels is list && data.targetChannels.size() <= 10));
+    }
+
+    function isValidCreative(data) {
+      return data.keys().hasAll(['creativeId', 'campaignId', 'productId', 'status', 'dataMode', 'createdAt'])
+        && data.size() <= 32
+        && isShortString(data.creativeId, 128)
+        && isShortString(data.campaignId, 128)
+        && isShortString(data.productId, 128)
+        && isShortString(data.status, 40)
+        && isShortString(data.dataMode, 40)
+        && isShortString(data.createdAt, 64)
+        && (!('script' in data) || isShortString(data.script, 15000))
+        && (!('hashtags' in data) || (data.hashtags is list && data.hashtags.size() <= 30))
+        && (!('scenePlan' in data) || (data.scenePlan is list && data.scenePlan.size() <= 20));
+    }
+
+    function isValidStorageAsset(data) {
+      return data.keys().hasAll(['assetId', 'storagePath', 'contentType', 'publicUrl', 'createdAt'])
+        && data.size() <= 16
+        && isShortString(data.assetId, 128)
+        && isShortString(data.storagePath, 512)
+        && isShortString(data.contentType, 80)
+        && isShortString(data.publicUrl, 120000)
+        && isShortString(data.createdAt, 64);
+    }
+
+    function isValidAIInfluencer(data) {
+      return data.keys().hasAll(['id', 'name', 'audience', 'tone'])
+        && data.size() <= 28
+        && isShortString(data.id, 128)
+        && isShortString(data.name, 160)
+        && isShortString(data.audience, 500)
+        && isShortString(data.tone, 250);
+    }
+
+    function isValidLearningEvent(data) {
+      return data.keys().hasAll(['id', 'metric', 'variancePercent', 'learningRule'])
+        && data.size() <= 16
+        && isShortString(data.id, 128)
+        && isShortString(data.metric, 120)
+        && data.variancePercent is number
+        && isShortString(data.learningRule, 2000);
+    }
+
+    function isValidAgentMemory(data) {
+      return data.keys().hasAll(['id', 'agentId', 'type', 'insight'])
+        && data.size() <= 14
+        && isShortString(data.id, 128)
+        && isShortString(data.agentId, 128)
+        && isShortString(data.type, 80)
+        && isShortString(data.insight, 4000);
+    }
+
+    function isValidVideoJob(data) {
+      return data.keys().hasAll(['id', 'videoId', 'provider', 'model', 'prompt', 'status', 'dataMode', 'createdAt'])
+        && data.size() <= 28
+        && isShortString(data.id, 128)
+        && isShortString(data.videoId, 128)
+        && isShortString(data.provider, 64)
+        && isShortString(data.model, 128)
+        && isShortString(data.prompt, 6000)
+        && isShortString(data.status, 40)
+        && isShortString(data.dataMode, 40)
+        && isShortString(data.createdAt, 64);
+    }
+
+    function isValidSocialAccount(data) {
+      // Strictly forbid storing plaintext access tokens or secrets in Firestore
+      return data.keys().hasAll(['id', 'accountId', 'provider', 'platform', 'status', 'dataMode'])
+        && !('accessToken' in data)
+        && !('clientSecret' in data)
+        && !('appSecret' in data)
+        && data.size() <= 24
+        && isShortString(data.id, 128)
+        && isShortString(data.accountId, 128)
+        && isShortString(data.provider, 40)
+        && isShortString(data.platform, 40)
+        && isShortString(data.status, 40)
+        && isShortString(data.dataMode, 40)
+        && (!('scopes' in data) || (data.scopes is list && data.scopes.size() <= 25));
+    }
+
+    function isValidPublicationJob(data) {
+      return data.keys().hasAll(['publicationId', 'campaignId', 'creativeId', 'platform', 'status', 'idempotencyKey', 'dataMode', 'createdAt'])
+        && data.size() <= 32
+        && isShortString(data.publicationId, 128)
+        && isShortString(data.campaignId, 128)
+        && isShortString(data.creativeId, 128)
+        && isShortString(data.platform, 40)
+        && isShortString(data.status, 40)
+        && isShortString(data.idempotencyKey, 160)
+        && isShortString(data.dataMode, 40)
+        && isShortString(data.createdAt, 64)
+        && (!('caption' in data) || isShortString(data.caption, 5000))
+        && (!('hashtags' in data) || (data.hashtags is list && data.hashtags.size() <= 35));
+    }
+
+    function isValidAuditTrail(data) {
+      return data.keys().hasAll(['id', 'actor', 'action', 'entity', 'timestamp'])
+        && data.size() <= 22
+        && isShortString(data.id, 128)
+        && isShortString(data.actor, 200)
+        && isShortString(data.action, 120)
+        && isShortString(data.entity, 120)
+        && isShortString(data.timestamp, 64)
+        && (!('reason' in data) || isShortString(data.reason, 2000));
+    }
+
+    // 4. PROTECTED B2B COLLECTIONS (Strictly Verified Store Owner / Admin Only)
+
+    match /admins/{adminUid} {
+      allow get: if isPrimaryOwner() && isValidId(adminUid);
+      allow list: if isPrimaryOwner();
+      allow create, update: if isPrimaryOwner() && isValidId(adminUid) && isValidAdminRecord(incoming());
+      allow delete: if isPrimaryOwner() && isValidId(adminUid);
+    }
+
+    match /opportunities/{opportunityId} {
+      allow get: if isAdminDoc() && isValidId(opportunityId);
+      allow list: if isPrimaryOwner();
+      allow create: if isAdminDoc() && isValidId(opportunityId) && isValidOpportunity(incoming());
+      allow update: if isAdminDoc() && isValidId(opportunityId) && isValidOpportunity(incoming()) && incoming().id == existing().id;
+      allow delete: if isPrimaryOwner() && isValidId(opportunityId);
+    }
+
+    match /campaigns/{campaignId} {
+      allow get: if isAdminDoc() && isValidId(campaignId);
+      allow list: if isPrimaryOwner();
+      allow create: if isAdminDoc() && isValidId(campaignId) && isValidCampaign(incoming());
+      allow update: if isAdminDoc() && isValidId(campaignId) && isValidCampaign(incoming()) && incoming().id == existing().id && incoming().createdAt == existing().createdAt;
+      allow delete: if isPrimaryOwner() && isValidId(campaignId);
+    }
+
+    match /creatives/{creativeId} {
+      allow get: if isAdminDoc() && isValidId(creativeId);
+      allow list: if isPrimaryOwner();
+      allow create: if isAdminDoc() && isValidId(creativeId) && isValidCreative(incoming());
+      allow update: if isAdminDoc() && isValidId(creativeId) && isValidCreative(incoming()) && incoming().creativeId == existing().creativeId && incoming().createdAt == existing().createdAt;
+      allow delete: if isPrimaryOwner() && isValidId(creativeId);
+    }
+
+    match /storage_assets/{assetId} {
+      allow get: if isAdminDoc() && isValidId(assetId);
+      allow list: if isPrimaryOwner();
+      allow create: if isAdminDoc() && isValidId(assetId) && isValidStorageAsset(incoming());
+      allow update: if isAdminDoc() && isValidId(assetId) && isValidStorageAsset(incoming()) && incoming().assetId == existing().assetId && incoming().createdAt == existing().createdAt;
+      allow delete: if isPrimaryOwner() && isValidId(assetId);
+    }
+
+    match /ai_influencers/{influencerId} {
+      allow get: if isAdminDoc() && isValidId(influencerId);
+      allow list: if isPrimaryOwner();
+      allow create: if isAdminDoc() && isValidId(influencerId) && isValidAIInfluencer(incoming());
+      allow update: if isAdminDoc() && isValidId(influencerId) && isValidAIInfluencer(incoming()) && incoming().id == existing().id;
+      allow delete: if isPrimaryOwner() && isValidId(influencerId);
+    }
+
+    match /learning_events/{eventId} {
+      allow get: if isAdminDoc() && isValidId(eventId);
+      allow list: if isPrimaryOwner();
+      allow create: if isAdminDoc() && isValidId(eventId) && isValidLearningEvent(incoming());
+      allow update: if isAdminDoc() && isValidId(eventId) && isValidLearningEvent(incoming()) && incoming().id == existing().id;
+      allow delete: if isPrimaryOwner() && isValidId(eventId);
+    }
+
+    match /agent_memory/{memoryId} {
+      allow get: if isAdminDoc() && isValidId(memoryId);
+      allow list: if isPrimaryOwner();
+      allow create: if isAdminDoc() && isValidId(memoryId) && isValidAgentMemory(incoming());
+      allow update: if isAdminDoc() && isValidId(memoryId) && isValidAgentMemory(incoming()) && incoming().id == existing().id;
+      allow delete: if isPrimaryOwner() && isValidId(memoryId);
+    }
+
+    match /video_jobs/{jobId} {
+      allow get: if isAdminDoc() && isValidId(jobId);
+      allow list: if isPrimaryOwner();
+      allow create: if isAdminDoc() && isValidId(jobId) && isValidVideoJob(incoming());
+      allow update: if isAdminDoc() && isValidId(jobId) && isValidVideoJob(incoming()) && incoming().id == existing().id && incoming().createdAt == existing().createdAt;
+      allow delete: if isPrimaryOwner() && isValidId(jobId);
+    }
+
+    match /social_accounts/{accountId} {
+      allow get: if isAdminDoc() && isValidId(accountId);
+      allow list: if isPrimaryOwner();
+      allow create: if isAdminDoc() && isValidId(accountId) && isValidSocialAccount(incoming());
+      allow update: if isAdminDoc() && isValidId(accountId) && isValidSocialAccount(incoming()) && incoming().id == existing().id;
+      allow delete: if isPrimaryOwner() && isValidId(accountId);
+    }
+
+    match /publication_jobs/{publicationId} {
+      allow get: if isAdminDoc() && isValidId(publicationId);
+      allow list: if isPrimaryOwner();
+      allow create: if isAdminDoc() && isValidId(publicationId) && isValidPublicationJob(incoming());
+      allow update: if isAdminDoc() && isValidId(publicationId) && isValidPublicationJob(incoming()) && incoming().publicationId == existing().publicationId && incoming().createdAt == existing().createdAt;
+      allow delete: if isPrimaryOwner() && isValidId(publicationId);
+    }
+
+    // 5. IMMUTABLE AUDIT TRAIL (Append-only by verified admin; zero updates or deletions)
+    match /audit_trail/{auditId} {
+      allow get: if isAdminDoc() && isValidId(auditId);
+      allow list: if isPrimaryOwner();
+      allow create: if isAdminDoc() && isValidId(auditId) && isValidAuditTrail(incoming());
+      allow update, delete: if false;
+    }
+
+    function isValidLowerSlug(slug) {
+      return slug is string
+        && slug.size() >= 3
+        && slug.size() <= 120
+        && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isValidHexHash(hash) {
+      return hash is string
+        && hash.size() == 64
+        && hash.matches('^[a-f0-9]+$');
+    }
+
+    function isValidActiveFlags(flags) {
+      return flags is map
+        && flags.keys().hasAll([
+          'hasRetinoid',
+          'hasExfoliatingAcid',
+          'hasVitaminC',
+          'hasNiacinamide',
+          'hasPeptides',
+          'hasBarrierLipids',
+          'hasSpf',
+          'isPrescriptionDrug'
+        ])
+        && flags.keys().hasOnly([
+          'hasRetinoid',
+          'hasExfoliatingAcid',
+          'hasVitaminC',
+          'hasNiacinamide',
+          'hasPeptides',
+          'hasBarrierLipids',
+          'hasSpf',
+          'isPrescriptionDrug'
+        ])
+        && flags.hasRetinoid is bool
+        && flags.hasExfoliatingAcid is bool
+        && flags.hasVitaminC is bool
+        && flags.hasNiacinamide is bool
+        && flags.hasPeptides is bool
+        && flags.hasBarrierLipids is bool
+        && flags.hasSpf is bool
+        && flags.isPrescriptionDrug is bool;
+    }
+
+    function isValidKBeautyEquivalent(data) {
+      return data.keys().hasAll([
+          'slug',
+          'aliases',
+          'sourceBrand',
+          'sourceProductName',
+          'stepCategory',
+          'stepLabelPt',
+          'stepLabelEn',
+          'sourceFunctionalProfilePt',
+          'sourceFunctionalProfileEn',
+          'keyActivesSummaryPt',
+          'isPrescriptionMedication',
+          'medicalBlockNoticePt',
+          'seoulGlowProductId',
+          'secondarySupportProductId',
+          'functionalAffinityPt',
+          'sensoryEvolutionPt',
+          'replaceWhenFinishedGuidePt',
+          'combineTodayGuidePt',
+          'activeFlags',
+          'confidenceLevel',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'slug',
+          'aliases',
+          'sourceBrand',
+          'sourceProductName',
+          'stepCategory',
+          'stepLabelPt',
+          'stepLabelEn',
+          'sourceFunctionalProfilePt',
+          'sourceFunctionalProfileEn',
+          'keyActivesSummaryPt',
+          'isPrescriptionMedication',
+          'medicalBlockNoticePt',
+          'seoulGlowProductId',
+          'secondarySupportProductId',
+          'functionalAffinityPt',
+          'sensoryEvolutionPt',
+          'replaceWhenFinishedGuidePt',
+          'combineTodayGuidePt',
+          'activeFlags',
+          'confidenceLevel',
+          'createdAt'
+        ])
+        && isValidLowerSlug(data.slug)
+        && data.aliases is list
+        && data.aliases.size() <= 15
+        && (data.aliases.size() == 0 || (data.aliases[0] is string && data.aliases[0].size() <= 120))
+        && isShortString(data.sourceBrand, 120)
+        && isShortString(data.sourceProductName, 160)
+        && data.stepCategory in ['cleanser', 'toner_essence', 'serum_treatment', 'moisturizer_barrier', 'sunscreen', 'medication_block']
+        && isShortString(data.stepLabelPt, 120)
+        && isShortString(data.stepLabelEn, 120)
+        && isShortString(data.sourceFunctionalProfilePt, 600)
+        && isShortString(data.sourceFunctionalProfileEn, 600)
+        && isShortString(data.keyActivesSummaryPt, 300)
+        && data.isPrescriptionMedication is bool
+        && isShortString(data.medicalBlockNoticePt, 600)
+        && data.seoulGlowProductId in ['prod-1', 'prod-2', 'prod-3', 'prod-4', 'prod-5', 'prod-6', 'prod-7', 'none']
+        && data.secondarySupportProductId in ['prod-1', 'prod-2', 'prod-3', 'prod-4', 'prod-5', 'prod-6', 'prod-7', 'none']
+        && isShortString(data.functionalAffinityPt, 650)
+        && isShortString(data.sensoryEvolutionPt, 750)
+        && isShortString(data.replaceWhenFinishedGuidePt, 600)
+        && isShortString(data.combineTodayGuidePt, 650)
+        && isValidActiveFlags(data.activeFlags)
+        && data.confidenceLevel in ['VERIFIED_CURATION', 'AI_CATALOGUED']
+        && data.createdAt == request.time;
+    }
+
+    function isValidPhotoHashRecord(data) {
+      return data.keys().hasAll(['hash', 'detectedNames', 'slugs', 'createdAt'])
+        && data.keys().hasOnly(['hash', 'detectedNames', 'slugs', 'createdAt'])
+        && isValidHexHash(data.hash)
+        && data.detectedNames is list
+        && data.detectedNames.size() >= 1
+        && data.detectedNames.size() <= 8
+        && data.detectedNames[0] is string
+        && data.detectedNames[0].size() <= 160
+        && data.slugs is list
+        && data.slugs.size() >= 1
+        && data.slugs.size() <= 8
+        && isValidLowerSlug(data.slugs[0])
+        && data.createdAt == request.time;
+    }
+
+    // 6. WRITE-ONCE K-BEAUTY EQUIVALENCE KNOWLEDGE BASE (Zero-Repeat-LLM Cache, Zero PII)
+    match /kbeauty_equivalents/{equivalentSlug} {
+      allow get: if isValidLowerSlug(equivalentSlug);
+      allow list: if isPrimaryOwner();
+      allow create: if isValidLowerSlug(equivalentSlug)
+        && isValidKBeautyEquivalent(incoming())
+        && incoming().slug == equivalentSlug;
+      allow update: if isPrimaryOwner()
+        && isValidLowerSlug(equivalentSlug)
+        && isValidKBeautyEquivalent(incoming())
+        && incoming().slug == existing().slug;
+      allow delete: if isPrimaryOwner() && isValidLowerSlug(equivalentSlug);
+    }
+
+    match /kbeauty_photo_hashes/{photoHash} {
+      allow get: if isValidHexHash(photoHash);
+      allow list: if isPrimaryOwner();
+      allow create: if isValidHexHash(photoHash)
+        && isValidPhotoHashRecord(incoming())
+        && incoming().hash == photoHash;
+      allow update, delete: if isPrimaryOwner() && isValidHexHash(photoHash);
+    }
+
+    // 8. E-COMMERCE CORE COLLECTIONS (Products, Coupons, Suppliers, Orders, Consents)
+    function isValidProductRecord(data) {
+      return data.keys().hasAll(['id', 'name', 'brand', 'badge'])
+        && isShortString(data.id, 128)
+        && isShortString(data.name, 256)
+        && isShortString(data.brand, 128);
+    }
+
+    function isValidCouponRecord(data) {
+      return data.keys().hasAll(['code', 'channel', 'discountPercent'])
+        && isShortString(data.code, 32)
+        && isShortString(data.channel, 64)
+        && data.discountPercent is number;
+    }
+
+    function isValidSupplierRecord(data) {
+      return data.keys().hasAll(['id', 'name', 'lifecycleStage'])
+        && isShortString(data.id, 64)
+        && isShortString(data.name, 128)
+        && isShortString(data.lifecycleStage, 64);
+    }
+
+    function isValidConsentRecord(data) {
+      return data.keys().hasAll(['consentType', 'granted', 'timestamp'])
+        && isShortString(data.consentType, 64)
+        && data.granted is bool
+        && isShortString(data.timestamp, 64);
+    }
+
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(productId) && isValidProductRecord(incoming());
+      allow delete: if isPrimaryOwner() && isValidId(productId);
+    }
+
+    match /coupons/{couponId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(couponId) && isValidCouponRecord(incoming());
+      allow delete: if isPrimaryOwner() && isValidId(couponId);
+    }
+
+    match /suppliers/{supplierId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(supplierId) && isValidSupplierRecord(incoming());
+      allow delete: if isPrimaryOwner() && isValidId(supplierId);
+    }
+
+    match /orders/{orderId} {
+      allow get: if isPrimaryOwner() || isDelegatedAdmin();
+      allow list: if isPrimaryOwner();
+      allow create: if isValidId(orderId);
+      allow update, delete: if isPrimaryOwner() && isValidId(orderId);
+    }
+
+    match /consents/{consentId} {
+      allow get, list: if isPrimaryOwner();
+      allow create: if isValidId(consentId) && isValidConsentRecord(incoming());
+      allow update, delete: if false; // Append-only audit record
+    }
+
+    // 7. READ-ONLY CONNECTION PING (Blocks anonymous Denial-of-Wallet writes)
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+  }
+}

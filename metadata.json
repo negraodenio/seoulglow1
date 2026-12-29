@@ -1,0 +1,10 @@
+{
+  "name": "Seoul Glow",
+  "description": "Boutique de cosmética coreana em Portugal e UE com análise facial visual por IA, sugestão de rotinas K-beauty e conformidade com o Regulamento (CE) n.º 1223/2009.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

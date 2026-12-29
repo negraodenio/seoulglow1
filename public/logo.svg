@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 160" fill="none">
+  <!-- Centered Icon Mark -->
+  <g transform="translate(106, 8)">
+    <circle cx="34" cy="34" r="32" stroke="#D4AF37" stroke-width="1.5" stroke-opacity="0.3"/>
+    <circle cx="34" cy="34" r="28" stroke="#D4AF37" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+    
+    <path d="M34 12C21.85 12 12 21.85 12 34C12 46.15 21.85 56 34 56C46.15 56 56 46.15 56 34C56 21.85 46.15 12 34 12ZM34 18C42.837 18 50 25.163 50 34C50 42.837 42.837 50 34 50C25.163 50 18 42.837 18 34C18 25.163 25.163 18 34 18Z" fill="url(#p-gold-1)"/>
+    <path d="M34 15C25 25 25 43 34 53C43 43 43 25 34 15Z" fill="url(#p-gold-2)" fill-opacity="0.45"/>
+    <path d="M15 34C25 25 43 25 53 34C43 43 25 43 15 34Z" fill="url(#p-gold-2)" fill-opacity="0.45"/>
+    <path d="M34 23L36.8 31.2L45 34L36.8 36.8L34 45L31.2 36.8L23 34L31.2 31.2L34 23Z" fill="#FFFFFF"/>
+    <circle cx="34" cy="34" r="2.5" fill="#D4AF37"/>
+  </g>
+
+  <!-- Centered Typography -->
+  <text x="140" y="112" font-family="'Playfair Display', Georgia, serif" font-size="28" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="2">SEOUL GLOW</text>
+  <text x="140" y="132" font-family="'Geist', -apple-system, sans-serif" font-size="9" font-weight="600" fill="#D4AF37" text-anchor="middle" letter-spacing="3.5">INTELLIGENCE &amp; COMMERCE</text>
+
+  <defs>
+    <linearGradient id="p-gold-1" x1="12" y1="12" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FDF6E2"/>
+      <stop offset="0.5" stop-color="#D4AF37"/>
+      <stop offset="1" stop-color="#997000"/>
+    </linearGradient>
+    <linearGradient id="p-gold-2" x1="34" y1="15" x2="34" y2="53" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F3E5AB"/>
+      <stop offset="1" stop-color="#D4AF37"/>
+    </linearGradient>
+  </defs>
+</svg>

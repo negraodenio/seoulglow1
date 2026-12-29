@@ -1,0 +1,13 @@
+{
+  "application": "SEOUL GLOW",
+  "product": "Glow Influence OS",
+  "version": "v4.4.0",
+  "buildId": "2026.08.20-1622-046530e",
+  "buildDate": "2026-08-20T16:22:25.908Z",
+  "environment": "production",
+  "releaseChannel": "PRODUCTION",
+  "commitSha": "046530e",
+  "gitAvailable": false,
+  "designVersion": "2026.08.20",
+  "schemaVersion": "3.0.0"
+}

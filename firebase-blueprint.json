@@ -1,0 +1,406 @@
+{
+  "entities": {
+    "Opportunity": {
+      "title": "Opportunity",
+      "description": "Scored market trend opportunity for K-Beauty influence and sales.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "trendId": { "type": "string" },
+        "trendName": { "type": "string" },
+        "productName": { "type": "string" },
+        "brand": { "type": "string" },
+        "category": { "type": "string" },
+        "opportunityScore": { "type": "number" },
+        "trendVelocity": { "type": "number" },
+        "productFit": { "type": "number" },
+        "marginScore": { "type": "number" },
+        "contentPotential": { "type": "number" },
+        "aiDiscoveryScore": { "type": "number" },
+        "competitionScore": { "type": "number" },
+        "estimatedPotentialEur": { "type": "number" },
+        "dataMode": { "type": "string", "enum": ["REAL", "VERIFIED", "PARTIALLY_VERIFIED", "DEMO", "SIMULATED", "STALE", "ERROR", "UNKNOWN"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "trendName", "productName", "opportunityScore", "dataMode"]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Influence and growth campaign lifecycle record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "trendId": { "type": "string" },
+        "trendName": { "type": "string" },
+        "personaId": { "type": "string" },
+        "personaName": { "type": "string" },
+        "creativeConceptAngle": { "type": "string" },
+        "hook": { "type": "string" },
+        "script": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["VIDEO", "IMAGE", "CAROUSEL"] },
+        "videoUrl": { "type": "string" },
+        "targetChannels": { "type": "array" },
+        "status": { "type": "string", "enum": ["DRAFT", "READY_FOR_REVIEW", "APPROVED", "SCHEDULED", "PUBLISHING", "PUBLISHED", "FAILED", "CANCELLED"] },
+        "estimatedPotentialEur": { "type": "number" },
+        "actualRevenueEur": { "type": "number" },
+        "humanApprovalRequired": { "type": "boolean" },
+        "approvedBy": { "type": "string" },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "scheduledAt": { "type": "string", "format": "date-time" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "dataMode": { "type": "string" }
+      },
+      "required": ["id", "title", "productName", "status", "createdAt"]
+    },
+    "AIInfluencer": {
+      "title": "AIInfluencer",
+      "description": "Synthetic digital influencer persona profile.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "moniker": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "audience": { "type": "string" },
+        "personality": { "type": "string" },
+        "tone": { "type": "string" },
+        "expertise": { "type": "string" },
+        "visualIdentity": { "type": "string" },
+        "voiceStyle": { "type": "string" },
+        "specialtyProducts": { "type": "array" },
+        "socialChannels": { "type": "array" },
+        "averageEngagementRate": { "type": "string" },
+        "brandSafetyRules": { "type": "array" },
+        "complianceConstraints": { "type": "array" },
+        "syntheticDisclosure": { "type": "string" },
+        "activeCampaignsCount": { "type": "number" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "audience", "tone", "syntheticDisclosure"]
+    },
+    "LearningEvent": {
+      "title": "LearningEvent",
+      "description": "Performance variance and closed-loop optimization record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "campaignId": { "type": "string" },
+        "metric": { "type": "string" },
+        "predictedValue": { "type": "number" },
+        "actualValue": { "type": "number" },
+        "variancePercent": { "type": "number" },
+        "rootCauseAnalysis": { "type": "string" },
+        "learningRule": { "type": "string" },
+        "confidence": { "type": "number" },
+        "appliedToAgent": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "metric", "variancePercent", "learningRule"]
+    },
+    "AgentMemory": {
+      "title": "AgentMemory",
+      "description": "Durable structured agent knowledge and performance insights.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "agentId": { "type": "string" },
+        "type": { "type": "string" },
+        "title": { "type": "string" },
+        "insight": { "type": "string" },
+        "evidence": { "type": "string" },
+        "confidence": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "agentId", "type", "insight"]
+    },
+    "AuditTrailRecord": {
+      "title": "AuditTrailRecord",
+      "description": "Immutable operational log for governance and compliance.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "actor": { "type": "string" },
+        "actorRole": { "type": "string" },
+        "action": { "type": "string" },
+        "entity": { "type": "string" },
+        "entityId": { "type": "string" },
+        "previousState": { "type": "string" },
+        "newState": { "type": "string" },
+        "reason": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actor", "action", "entity", "timestamp"]
+    },
+    "VideoJob": {
+      "title": "VideoJob",
+      "description": "Async multi-provider video generation job record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "videoId": { "type": "string" },
+        "campaignId": { "type": "string" },
+        "creativeId": { "type": "string" },
+        "productId": { "type": "string" },
+        "influencerId": { "type": "string" },
+        "opportunityId": { "type": "string" },
+        "provider": { "type": "string" },
+        "model": { "type": "string" },
+        "prompt": { "type": "string" },
+        "negativePrompt": { "type": "string" },
+        "inputImage": { "type": "string" },
+        "aspectRatio": { "type": "string", "enum": ["9:16", "16:9", "1:1"] },
+        "resolution": { "type": "string", "enum": ["720p", "1080p", "4k"] },
+        "duration": { "type": "number" },
+        "requestId": { "type": "string" },
+        "status": { "type": "string", "enum": ["QUEUED", "PROCESSING", "COMPLETED", "FAILED", "CANCELLED"] },
+        "progress": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "assetUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "error": { "type": "string" },
+        "dataMode": { "type": "string", "enum": ["REAL", "DEMO", "SIMULATED", "ERROR", "UNKNOWN"] },
+        "estimatedCost": { "type": "string" },
+        "generationId": { "type": "string" }
+      },
+      "required": ["id", "videoId", "provider", "model", "prompt", "status", "dataMode", "createdAt"]
+    },
+    "SocialAccount": {
+      "title": "SocialAccount",
+      "description": "Connected social media provider account record (no secrets stored).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "accountId": { "type": "string" },
+        "provider": { "type": "string", "enum": ["meta", "tiktok", "youtube", "pinterest"] },
+        "platform": { "type": "string", "enum": ["instagram", "facebook", "tiktok", "youtube", "pinterest"] },
+        "externalAccountId": { "type": "string" },
+        "accountName": { "type": "string" },
+        "accountType": { "type": "string", "enum": ["INSTAGRAM_BUSINESS", "FACEBOOK_PAGE", "TIKTOK_CREATOR", "YOUTUBE_CHANNEL", "PINTEREST_BUSINESS"] },
+        "avatarUrl": { "type": "string" },
+        "scopes": { "type": "array" },
+        "status": { "type": "string", "enum": ["CONNECTED", "NOT_CONNECTED", "CONNECTING", "TOKEN_EXPIRING", "EXPIRED", "ERROR", "PENDING", "NOT_CONFIGURED"] },
+        "tokenReference": { "type": "string" },
+        "tokenExpiry": { "type": "string", "format": "date-time" },
+        "connectedAt": { "type": "string", "format": "date-time" },
+        "lastValidatedAt": { "type": "string", "format": "date-time" },
+        "lastSync": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "isConfigured": { "type": "boolean" },
+        "dataMode": { "type": "string", "enum": ["REAL", "DEMO", "SIMULATED", "NOT_CONFIGURED", "FAILED"] },
+        "error": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "accountId", "provider", "platform", "status", "dataMode"]
+    },
+    "PublicationJob": {
+      "title": "PublicationJob",
+      "description": "Persistent publication job with platform adaptation and approval gates.",
+      "type": "object",
+      "properties": {
+        "publicationId": { "type": "string" },
+        "campaignId": { "type": "string" },
+        "creativeId": { "type": "string" },
+        "productId": { "type": "string" },
+        "influencerId": { "type": "string" },
+        "platform": { "type": "string", "enum": ["instagram", "facebook", "tiktok", "youtube", "pinterest"] },
+        "accountId": { "type": "string" },
+        "accountName": { "type": "string" },
+        "assetUrl": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["VIDEO", "IMAGE", "CAROUSEL"] },
+        "caption": { "type": "string" },
+        "hashtags": { "type": "array" },
+        "cta": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["DRAFT", "READY_FOR_REVIEW", "APPROVED", "SCHEDULED", "PUBLISHING", "PUBLISHED", "FAILED", "CANCELLED", "NOT_CONFIGURED"] },
+        "scheduledAt": { "type": "string", "format": "date-time" },
+        "timezone": { "type": "string" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "platformPostId": { "type": "string" },
+        "platformUrl": { "type": "string" },
+        "error": { "type": "string" },
+        "retryCount": { "type": "number" },
+        "idempotencyKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "dataMode": { "type": "string", "enum": ["REAL", "DEMO", "SIMULATED", "NOT_CONFIGURED", "FAILED"] }
+      },
+      "required": ["publicationId", "campaignId", "creativeId", "platform", "status", "idempotencyKey", "dataMode", "createdAt"]
+    },
+    "CreativeObject": {
+      "title": "CreativeObject",
+      "description": "Assembled multi-platform creative campaign package.",
+      "type": "object",
+      "properties": {
+        "creativeId": { "type": "string" },
+        "campaignId": { "type": "string" },
+        "productId": { "type": "string" },
+        "influencerId": { "type": "string" },
+        "platform": { "type": "string" },
+        "format": { "type": "string" },
+        "hook": { "type": "string" },
+        "concept": { "type": "string" },
+        "script": { "type": "string" },
+        "status": { "type": "string" },
+        "dataMode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creativeId", "campaignId", "productId", "status", "dataMode", "createdAt"]
+    },
+    "AssetStorageRecord": {
+      "title": "AssetStorageRecord",
+      "description": "Generated visual or video storage metadata record.",
+      "type": "object",
+      "properties": {
+        "assetId": { "type": "string" },
+        "storagePath": { "type": "string" },
+        "contentType": { "type": "string" },
+        "sizeBytes": { "type": "number" },
+        "campaignId": { "type": "string" },
+        "creativeId": { "type": "string" },
+        "dataMode": { "type": "string" },
+        "publicUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["assetId", "storagePath", "contentType", "publicUrl", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized store administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "grantedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "KBeautyEquivalentRecord": {
+      "title": "KBeautyEquivalentRecord",
+      "description": "Write-once canonical cosmetic parallel mapping an external skincare product to its functional Seoul Glow K-Beauty equivalent (zero PII).",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "maxLength": 120 },
+        "aliases": { "type": "array" },
+        "sourceBrand": { "type": "string", "maxLength": 120 },
+        "sourceProductName": { "type": "string", "maxLength": 160 },
+        "stepCategory": { "type": "string", "enum": ["cleanser", "toner_essence", "serum_treatment", "moisturizer_barrier", "sunscreen", "medication_block"] },
+        "stepLabelPt": { "type": "string", "maxLength": 120 },
+        "stepLabelEn": { "type": "string", "maxLength": 120 },
+        "sourceFunctionalProfilePt": { "type": "string", "maxLength": 600 },
+        "sourceFunctionalProfileEn": { "type": "string", "maxLength": 600 },
+        "keyActivesSummaryPt": { "type": "string", "maxLength": 300 },
+        "isPrescriptionMedication": { "type": "boolean" },
+        "medicalBlockNoticePt": { "type": "string", "maxLength": 600 },
+        "seoulGlowProductId": { "type": "string", "enum": ["prod-1", "prod-2", "prod-3", "prod-4", "prod-5", "prod-6", "prod-7", "none"] },
+        "secondarySupportProductId": { "type": "string", "enum": ["prod-1", "prod-2", "prod-3", "prod-4", "prod-5", "prod-6", "prod-7", "none"] },
+        "functionalAffinityPt": { "type": "string", "maxLength": 650 },
+        "sensoryEvolutionPt": { "type": "string", "maxLength": 750 },
+        "replaceWhenFinishedGuidePt": { "type": "string", "maxLength": 600 },
+        "combineTodayGuidePt": { "type": "string", "maxLength": 650 },
+        "activeFlags": { "type": "object" },
+        "confidenceLevel": { "type": "string", "enum": ["VERIFIED_CURATION", "AI_CATALOGUED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug",
+        "sourceBrand",
+        "sourceProductName",
+        "stepCategory",
+        "stepLabelPt",
+        "sourceFunctionalProfilePt",
+        "keyActivesSummaryPt",
+        "isPrescriptionMedication",
+        "seoulGlowProductId",
+        "functionalAffinityPt",
+        "sensoryEvolutionPt",
+        "replaceWhenFinishedGuidePt",
+        "combineTodayGuidePt",
+        "activeFlags",
+        "confidenceLevel",
+        "createdAt"
+      ]
+    },
+    "KBeautyPhotoHashRecord": {
+      "title": "KBeautyPhotoHashRecord",
+      "description": "Write-once SHA-256 packaging image hash index mapping already-analyzed cosmetic product photos to canonical product slugs without storing images.",
+      "type": "object",
+      "properties": {
+        "hash": { "type": "string", "maxLength": 64 },
+        "detectedNames": { "type": "array" },
+        "slugs": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hash", "detectedNames", "slugs", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/opportunities/{opportunityId}": {
+      "schema": "Opportunity",
+      "description": "Market trend opportunities scored for K-Beauty."
+    },
+    "/campaigns/{campaignId}": {
+      "schema": "Campaign",
+      "description": "All influence and growth campaigns."
+    },
+    "/ai_influencers/{influencerId}": {
+      "schema": "AIInfluencer",
+      "description": "Synthetic digital influencer personas."
+    },
+    "/learning_events/{eventId}": {
+      "schema": "LearningEvent",
+      "description": "Learning events and closed-loop optimization rules."
+    },
+    "/agent_memory/{memoryId}": {
+      "schema": "AgentMemory",
+      "description": "Durable agent collective memory."
+    },
+    "/audit_trail/{auditId}": {
+      "schema": "AuditTrailRecord",
+      "description": "Immutable audit trail and governance records."
+    },
+    "/video_jobs/{jobId}": {
+      "schema": "VideoJob",
+      "description": "Durable asynchronous video generation jobs."
+    },
+    "/social_accounts/{accountId}": {
+      "schema": "SocialAccount",
+      "description": "Connected social media channels without secrets."
+    },
+    "/publication_jobs/{publicationId}": {
+      "schema": "PublicationJob",
+      "description": "Persistent publication queue jobs."
+    },
+    "/creatives/{creativeId}": {
+      "schema": "CreativeObject",
+      "description": "Assembled creative assets for B2B campaigns."
+    },
+    "/storage_assets/{assetId}": {
+      "schema": "AssetStorageRecord",
+      "description": "Metadata records for creative media assets."
+    },
+    "/admins/{adminUid}": {
+      "schema": "AdminRecord",
+      "description": "Delegated B2B store administrator accounts."
+    },
+    "/kbeauty_equivalents/{equivalentSlug}": {
+      "schema": "KBeautyEquivalentRecord",
+      "description": "Write-once persistent cache of external skincare products mapped to Seoul Glow K-Beauty equivalents."
+    },
+    "/kbeauty_photo_hashes/{photoHash}": {
+      "schema": "KBeautyPhotoHashRecord",
+      "description": "Write-once SHA-256 packaging image hash index so repeated product photos require zero LLM calls."
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "equivalents": {
+    "drunk-elephant-protini-polypeptide-cream": {
+      "slug": "drunk-elephant-protini-polypeptide-cream",
+      "aliases": [
+        "protini",
+        "drunk-elephant-protini"
+      ],
+      "sourceBrand": "Drunk Elephant",
+      "sourceProductName": "Protini Polypeptide Cream",
+      "stepCategory": "moisturizer_barrier",
+      "stepLabelPt": "Creme Hidratante de Peptídeos",
+      "stepLabelEn": "Peptide Moisturizer",
+      "sourceFunctionalProfilePt": "Creme-gel proteico com complexo de peptídeos sinalizadores e aminoácidos.",
+      "sourceFunctionalProfileEn": "Protein gel-cream with signal peptides and amino acids.",
+      "keyActivesSummaryPt": "Peptídeos sinalizadores, Aminoácidos e Fatores Hidratantes",
+      "isPrescriptionMedication": false,
+      "medicalBlockNoticePt": "",
+      "seoulGlowProductId": "prod-7",
+      "secondarySupportProductId": "prod-2",
+      "functionalAffinityPt": "Partilham o foco em peptídeos biomiméticos para elasticidade aparente e preenchimento hídrico.",
+      "sensoryEvolutionPt": "Na rotina coreana, o PDRN Peptide Glass Serum concentra Tripeptídeos de Cobre + Sodium DNA 1% numa camada fluida, selada pelo Barrier Comfort Cream.",
+      "replaceWhenFinishedGuidePt": "Ao terminar o teu boião, aplica o PDRN Peptide Glass Serum seguido de uma ervilha do Barrier Comfort Cream.",
+      "combineTodayGuidePt": "Usa o PDRN Peptide Glass Serum por baixo do teu creme atual à noite para potenciar a hidratação sem conflito de ativos.",
+      "activeFlags": {
+        "hasRetinoid": false,
+        "hasExfoliatingAcid": false,
+        "hasVitaminC": false,
+        "hasNiacinamide": false,
+        "hasPeptides": true,
+        "hasBarrierLipids": true,
+        "hasSpf": false,
+        "isPrescriptionDrug": false
+      },
+      "confidenceLevel": "AI_CATALOGUED",
+      "cacheOrigin": "FIRESTORE_CACHE"
+    }
+  },
+  "photoHashes": {},
+  "metrics": {
+    "totalRequests": 6,
+    "totalCacheHits": 7,
+    "totalLlmCatalogings": 0,
+    "totalVisionExtractions": 0,
+    "topQueriedProducts": {
+      "vichy-mineral-89": {
+        "label": "Vichy / Farmácia — Minéral 89 Booster de Ácido Hialurónico",
+        "count": 1
+      },
+      "the-ordinary-glycolic-acid-7": {
+        "label": "The Ordinary — Glycolic Acid 7% Exfoliating Toner",
+        "count": 1
+      },
+      "the-ordinary-retinol-serum": {
+        "label": "Cosmético com Retinol — Sérum / Creme Cosmético de Retinol ou Retinal",
+        "count": 1
+      },
+      "la-roche-posay-cicaplast-baume-b5": {
+        "label": "La Roche-Posay — Cicaplast Baume B5+",
+        "count": 2
+      },
+      "medicamento-tretinoina-ketrel": {
+        "label": "Medicamento Dermatológico — Ketrel 0.05% creme",
+        "count": 1
+      },
+      "svr-cicavit-creme-calmante": {
+        "label": "Rotina Atual — SVR Cicavit+ Crème Calmante",
+        "count": 2
+      },
+      "drunk-elephant-protini-polypeptide-cream": {
+        "label": "Drunk Elephant — Protini Polypeptide Cream",
+        "count": 1
+      }
+    }
+  }
+}
